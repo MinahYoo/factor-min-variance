@@ -1,4 +1,4 @@
-"""python src/run.py us-3plus2 | us-ff5 | kr-ff5"""
+"""python src/run.py us-3plus2 | us-ff5 | us-pca | kr-ff5"""
 import sys
 
 import pandas as pd
@@ -6,7 +6,7 @@ import pandas as pd
 from backtest import backtest, performance
 from data import load_kr, load_us
 
-US_FACTORS = {"us-3plus2": "factors_data.csv", "us-ff5": "5factors_data.csv"}
+US_FACTORS = {"us-3plus2": "factors_data.csv", "us-ff5": "5factors_data.csv", "us-pca": None}
 
 
 def run(name):

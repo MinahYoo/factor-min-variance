@@ -2,7 +2,11 @@
 import matplotlib.pyplot as plt
 import pandas as pd
 
-MODELS = {"us-3plus2": ("3+2 factor", "#2a78d6"), "us-ff5": ("Fama-French 5", "#eb6834")}
+MODELS = {
+    "us-3plus2": ("3+2 factor", "#2a78d6"),
+    "us-ff5": ("Fama-French 5", "#eb6834"),
+    "us-pca": ("PCA 5", "#1baf7a"),
+}
 PANELS = {"ann_vol": "Annual volatility (%)", "cvar_95": "CVaR 95% (monthly, %)", "sharpe": "Sharpe ratio"}
 
 plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False, "font.size": 10})
@@ -20,6 +24,6 @@ for ax, (col, title) in zip(axes, PANELS.items()):
     ax.grid(axis="y", color="#e6e5e0", lw=0.8)
     ax.set_axisbelow(True)
 handles, labels = axes[0].get_legend_handles_labels()
-fig.legend(handles, labels, loc="lower center", ncol=4, frameon=False)
+fig.legend(handles, labels, loc="lower center", ncol=5, frameon=False)
 fig.tight_layout(rect=(0, 0.08, 1, 1))
 fig.savefig("figures/us_lambda.png", dpi=200)

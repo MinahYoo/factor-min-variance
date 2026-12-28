@@ -28,6 +28,20 @@ def estimate(returns, factors, rf=None):
     return names, B, F, D, S
 
 
+def estimate_pca(returns, n_factors=5):
+    """추정 창의 표본 공분산에서 주성분 팩터를 뽑는다. 돌려주는 값은 estimate와 같다.
+
+    표본 공분산과 같은 자료(모든 종목이 관측된 달)를 쓴다.
+    """
+    names = [n for n in returns.columns if returns[n].count() > n_factors]
+    S = returns[names].dropna().cov().to_numpy()
+    values, vectors = np.linalg.eigh(S)
+    B = vectors[:, -n_factors:]
+    F = np.diag(values[-n_factors:])
+    D = np.diag(np.diag(S - B @ F @ B.T).clip(min=0))
+    return names, B, F, D, S
+
+
 def factor_covariance(B, F, D, lam):
     """Sigma(lambda) = B F B' + lambda D"""
     return B @ F @ B.T + lam * D

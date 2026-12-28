@@ -2,7 +2,7 @@
 import numpy as np
 import pandas as pd
 
-from portfolio import estimate, factor_covariance, min_variance
+from portfolio import estimate, estimate_pca, factor_covariance, min_variance
 
 LAMBDAS = [0.01, 0.05, 0.1, 0.2, 0.3, 0.5, 1, 1.5, 2, 3, 4]
 
@@ -11,6 +11,9 @@ def backtest(returns, factors, universe, lookback, lambdas=LAMBDAS, rf=None):
     """매월 t까지의 자료로 비중을 정하고 t+1월 수익률로 평가한다.
 
     returns: 월 x 종목 수익률, universe: {월: 종목 목록}
+    추정 창의 절반 이상 수익률이 있는 종목만 쓴다. 갓 상장한 종목이 하나라도 있으면
+    모든 종목이 관측된 달이 몇 개 남지 않아 표본 공분산이 무너지기 때문이다.
+    factors가 None이면 추정 창에서 뽑은 주성분을 팩터로 쓴다.
     돌려주는 값은 (월 x 전략) 수익률과 HHI. 전략 이름은 equal, min_var, 또는 lambda 값이다.
     """
     ret_rows, hhi_rows = {}, {}
@@ -18,7 +21,11 @@ def backtest(returns, factors, universe, lookback, lambdas=LAMBDAS, rf=None):
         start = t - pd.DateOffset(months=lookback)
         names = [n for n in names if n in returns.columns]
         window = returns.loc[start:t, names]
-        names, B, F, D, S = estimate(window, factors.loc[start:t], rf)
+        window = window.loc[:, window.count() >= lookback / 2]
+        if factors is None:
+            names, B, F, D, S = estimate_pca(window)
+        else:
+            names, B, F, D, S = estimate(window, factors.loc[start:t], rf)
 
         # 다음 달 수익률이 없는 종목은 뺀다
         nxt = returns.loc[t + pd.DateOffset(months=1), names].to_numpy()
